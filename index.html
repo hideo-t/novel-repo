@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>炎のない世界</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #12121a;
+      --bg-card: #1a1a2e;
+      --text-primary: #e0ddd5;
+      --text-secondary: #8a8a9a;
+      --accent: #4a9eff;
+      --accent-dim: #2a5a9a;
+      --gold: #c4a35a;
+      --chapter-border: #2a2a3e;
+      --serif: 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+      --sans: 'Zen Kaku Gothic New', 'Hiragino Kaku Gothic ProN', sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.95;
+      min-height: 100vh;
+    }
+
+    /* ─── Header ─── */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 100px 20px 80px;
+      background: linear-gradient(180deg, #1a2a4a 0%, #0f1a2f 100%);
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 30%, rgba(120,180,255,0.15) 0%, transparent 70%);
+    }
+    .hero-title {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-shadow: 0 2px 20px rgba(100,160,255,0.3);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .hero-sub {
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      color: #b0c4de;
+      letter-spacing: 0.15em;
+    }
+    .hero-line {
+      width: 60px; height: 1px;
+      background: var(--gold);
+      margin: 28px auto 0;
+    }
+
+    /* ─── Digest Carousel ─── */
+    .carousel-wrap {
+      background: linear-gradient(180deg, #0f1a2f 0%, #0a0e18 100%);
+      padding: 24px 0 20px;
+      overflow: hidden;
+    }
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 0 calc((100vw - min(85vw, 600px)) / 2);
+      scrollbar-width: none;
+    }
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .carousel-slide {
+      flex: 0 0 min(85vw, 280px);
+      scroll-snap-align: center;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      text-decoration: none;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      transition: transform 0.2s;
+      aspect-ratio: 3/2;
+    }
+    .carousel-slide:active { transform: scale(0.97); }
+    .carousel-slide img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .carousel-caption {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      padding: 28px 12px 10px;
+      color: #fff;
+      font-size: 0.85rem;
+      font-family: var(--serif);
+      line-height: 1.4;
+    }
+    .carousel-ch {
+      display: inline-block;
+      font-size: 0.7rem;
+      color: var(--gold);
+      margin-right: 6px;
+      font-family: var(--sans);
+      letter-spacing: 0.06em;
+    }
+    .carousel-dots {
+      text-align: center;
+      padding-top: 12px;
+    }
+    .carousel-dot {
+      display: inline-block;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      margin: 0 4px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .carousel-dot.active {
+      background: var(--gold);
+      transform: scale(1.3);
+    }
+    @media (min-width: 600px) {
+      .carousel-slide { flex: 0 0 280px; }
+      .carousel-track { padding: 0 calc((100vw - 900px) / 2); gap: 18px; }
+    }
+
+    /* ─── Navigation ─── */
+    .nav-bar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,15,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--chapter-border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      overflow-x: auto;
+      font-family: var(--sans);
+      font-size: 0.8rem;
+    }
+    .nav-bar .nav-title {
+      color: var(--gold);
+      font-weight: 700;
+      white-space: nowrap;
+      margin-right: 8px;
+    }
+    .nav-bar a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 4px 10px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .nav-bar a:hover {
+      color: var(--accent);
+      background: rgba(74,158,255,0.1);
+    }
+
+    /* ─── TOC ─── */
+    .toc {
+      max-width: 700px;
+      margin: 60px auto 40px;
+      padding: 0 20px;
+    }
+    .toc h3 {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .toc-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 14px 18px;
+      color: var(--text-primary);
+      text-decoration: none;
+      border-left: 2px solid var(--chapter-border);
+      transition: all 0.25s;
+      font-family: var(--sans);
+      font-size: 0.95rem;
+    }
+    .toc-item:hover {
+      border-color: var(--accent);
+      background: rgba(74,158,255,0.04);
+      padding-left: 24px;
+    }
+    .toc-num {
+      font-size: 0.75rem;
+      color: var(--accent-dim);
+      font-weight: 700;
+      min-width: 20px;
+    }
+
+    /* ─── Characters ─── */
+    .characters {
+      max-width: 700px;
+      margin: 40px auto 60px;
+      padding: 0 20px;
+    }
+    .characters h3 {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .char-card {
+      background: var(--bg-card);
+      border: 1px solid var(--chapter-border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+    .char-name {
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .char-meta {
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .char-meta span {
+      background: rgba(74,158,255,0.1);
+      padding: 1px 8px;
+      border-radius: 4px;
+    }
+    .char-appearance {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 6px;
+      border-left: 2px solid var(--chapter-border);
+      padding-left: 10px;
+    }
+    .char-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ─── Divider ─── */
+    .section-divider {
+      width: 40px; height: 1px;
+      background: var(--chapter-border);
+      margin: 0 auto;
+    }
+
+    /* ─── Chapter ─── */
+    .chapter {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 80px 20px;
+      border-top: 1px solid var(--chapter-border);
+    }
+    .chapter-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .chapter-number {
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--accent-dim);
+      display: block;
+      margin-bottom: 8px;
+    }
+    .chapter-title {
+      font-family: var(--serif);
+      font-size: clamp(1.3rem, 3vw, 1.8rem);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+    .chapter-image {
+      margin: 0 -20px 40px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--chapter-border);
+    }
+    .chapter-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+      opacity: 0.92;
+    }
+    .chapter-body p {
+      margin-bottom: 1.2em;
+      text-indent: 1em;
+      text-align: justify;
+    }
+    .chapter-body p:empty {
+      display: none;
+    }
+
+    /* ─── Footer ─── */
+    .footer {
+      text-align: center;
+      padding: 60px 20px;
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      border-top: 1px solid var(--chapter-border);
+    }
+
+    /* ─── Reading mode toggle ─── */
+    .mode-toggle {
+      position: fixed; bottom: 20px; right: 20px; z-index: 200;
+      background: var(--bg-card);
+      border: 1px solid var(--chapter-border);
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 0.75rem;
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mode-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+
+    /* --- TTS Read Aloud --- */
+    .tts-fab {
+      position: fixed; bottom: 80px; right: 20px; z-index: 200;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--accent); color: #fff; border: none;
+      font-size: 22px; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      transition: all 0.3s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tts-fab:hover { transform: scale(1.1); }
+    .tts-fab.speaking { background: #e74c3c; animation: tts-pulse 1.5s infinite; }
+    @keyframes tts-pulse {
+      0%,100% { box-shadow: 0 4px 16px rgba(231,76,60,0.4); }
+      50% { box-shadow: 0 4px 24px rgba(231,76,60,0.7); }
+    }
+    .tts-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+      background: rgba(20,20,30,0.95); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--chapter-border);
+      padding: 10px 16px; display: none;
+      align-items: center; gap: 10px;
+      font-family: var(--sans); font-size: 0.85rem;
+    }
+    .tts-bar.active { display: flex; flex-wrap: wrap; }
+    .tts-bar button {
+      background: none; border: 1px solid var(--text-secondary);
+      color: var(--text-primary); border-radius: 6px;
+      padding: 6px 12px; cursor: pointer; font-size: 0.8rem;
+      white-space: nowrap; transition: all 0.2s;
+    }
+    .tts-bar button:hover { border-color: var(--accent); color: var(--accent); }
+    .tts-bar .tts-info {
+      flex: 1; color: var(--text-secondary);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      min-width: 80px;
+    }
+    .tts-bar .tts-speed {
+      display: flex; align-items: center; gap: 4px;
+      color: var(--text-secondary); font-size: 0.75rem;
+    }
+    .tts-bar .tts-speed input { width: 60px; accent-color: var(--accent); }
+    body.light .tts-bar {
+      background: rgba(245,245,240,0.95); border-top-color: #ddd;
+    }
+    body.light .tts-bar button { border-color: #999; color: #333; }
+    body.light .tts-bar .tts-info { color: #666; }
+
+    /* ─── Light mode ─── */
+    body.light {
+      --bg-primary: #f5f0e8;
+      --bg-secondary: #ebe5d9;
+      --bg-card: #fff;
+      --text-primary: #2a2a2a;
+      --text-secondary: #6a6a6a;
+      --chapter-border: #d5cfc3;
+      --accent: #2563eb;
+      --accent-dim: #6b9eff;
+      --gold: #8a6d2b;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 600px) {
+      body { font-size: 15px; }
+      .chapter { padding: 50px 16px; }
+    }
+
+    /* ─── Scroll progress ─── */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; z-index: 200;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      width: 0%;
+      transition: width 0.1s;
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" id="progress"></div>
+
+  <header class="hero">
+    <h1 class="hero-title">炎のない世界</h1>
+    <p class="hero-sub">GENERATED WITH LOCAL AI — OLLAMA + STABLE DIFFUSION</p>
+    <div class="hero-line"></div>
+  </header>
+
+  <nav class="nav-bar">
+    <span class="nav-title">目次</span>
+    <a href="#chapter-1">第1章</a><a href="#chapter-2">第2章</a><a href="#chapter-3">第3章</a><a href="#chapter-4">第4章</a><a href="#chapter-5">第5章</a><a href="#chapter-6">第6章</a>
+  </nav>
+
+  <div class="toc">
+    <h3>— 目次 —</h3>
+        <a href="#chapter-1" class="toc-item"><span class="toc-num">1</span><span class="toc-label">雪の街</span></a>
+        <a href="#chapter-2" class="toc-item"><span class="toc-num">2</span><span class="toc-label">暗闇の街</span></a>
+        <a href="#chapter-3" class="toc-item"><span class="toc-num">3</span><span class="toc-label">新しい発明</span></a>
+        <a href="#chapter-4" class="toc-item"><span class="toc-num">4</span><span class="toc-label">自然と共存</span></a>
+        <a href="#chapter-5" class="toc-item"><span class="toc-num">5</span><span class="toc-label">恐怖の影</span></a>
+        <a href="#chapter-6" class="toc-item"><span class="toc-num">6</span><span class="toc-label">新たな始まり</span></a>
+  </div>
+
+  <div class="characters">
+    <h3>— 登場人物 —</h3>
+    <div class="char-grid">
+      <div class="char-card">
+        <div class="char-name">カオル</div>
+        <div class="char-meta"><span>主人公</span><span>25歳</span></div>
+        <div class="char-appearance">長い黒髪を束ね、眼鏡をかけている。服装は機能的で、身体の保護にも適している。</div>
+        <div class="char-desc">内気だが強い探究心を持つ</div>
+      </div>
+      <div class="char-card">
+        <div class="char-name">タカシ</div>
+        <div class="char-meta"><span>サブキャラ</span><span>30歳</span></div>
+        <div class="char-appearance">髭を生やした男。頑丈そうな体つきをしている。</div>
+        <div class="char-desc">厳格で論理的な思考力を持つ</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <main>
+
+    <section class="chapter" id="chapter-1">
+      <div class="chapter-header">
+        <span class="chapter-number">第1章</span>
+        <h2 class="chapter-title">雪の街</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第1章　雪の街</p>
+
+        <p>風が雪粒を運び、夜の町に静かな音響を作り出す。薄暗い路地では、冬の息苦しさが肌で感じられ、乾いた冷たさと混じった湿気があたり一面を覆っていた。窓ガラスは霜で曇っているが、その外には無数の雪粒が街灯に照らされた光の中で踊りまわる。</p>
+
+        <p>カオルは布団から顔だけ出す。眼鏡をかけ直して、薄暗い部屋を見回した。隣室からの音もなく静かだ。</p>
+        <p>「まだ寒いね」と呟きながら身体を包むように毛布でくるまる。冷たさが背筋に流れ込む。</p>
+
+        <p>カオルはベッド脇の小瓶から消毒液を取り出して手を擦る。冬という名の敵と戦うため、彼女は何日もこの行為を繰り返してきた。</p>
+        <p>「風邪ひかないように」と無理矢理自分自身に言い聞かせる。</p>
+
+        <p>朝が近づくにつれ街は薄明かりになり始める。カオルの部屋には日光があたることはない。外から漏れてくるのは道路や建物の陰影だけだ。</p>
+        <p>「開けないでよ」と静かな口調で呟き、窓を少しだけ開ける。</p>
+
+        <p>雪が室内に舞い込む。「ふわあ」と小さく息吐いてその光景を見つめる。冷たくて美しい白の世界。それはカオルにとって身近でありつつも遠い異次元だった。</p>
+        <p>「寒すぎ」</p>
+
+        <p>家電製品はすべて遮熱材で覆われているが、それでも室内温度は低かった。「でも暖まる方法がない訳じゃない」と自分に言い聞かせながら身体を動かす。ストレッチをするように体操しながら部屋中を探し歩く。</p>
+
+        <p>カオルの手には電子体温計がある。</p>
+        <p>「これだけはあるわ」</p>
+
+        <p>冷たい空気と触れ合うたび、息が凍結する音と同時に寒気が走る。「うーん」と顔をしかめる。冬は厳しいが、夏に比べればまだマシだと自分を納得させる。</p>
+
+        <p>カオルの足元には石炭でできた暖炉がある。</p>
+        <p>「でもこれ使うわけないじゃん」</p>
+        <p>彼女は自問自答しながら口元を引き締めると窓から外を見る。雪粒が街灯に照らされて舞い上がる。「あたし、火なんて使わないよね」とつぶやく。</p>
+
+        <p>カオルはもう一度体温計を見つめた。</p>
+        <p>「寒すぎ」</p>
+
+        <p>彼女の視線の先には石炭の暖炉がある。「使うことはないけど、それでもここにあるんだよ。この世で唯一火を発生させるかもしれない物体」</p>
+        <p>それ以外に何もない。</p>
+
+        <p>カオルは冷たさと向き合いながら窓から外を見つめる。</p>
+        <p>「でもあたし、ちゃんと生きている」</p>
+
+        <p>雪が静かに街の景色を変え続ける中、「それでも」と小さく呟き、カオルは彼女自身を包み込むように毛布で身体をくるめて横になった。彼女の目からはまだ涙が出ない。</p>
+
+        <p>外では夜明けと共に寒さが極まっている。「雪は止んだのかな？」と思考する。</p>
+        <p>「きっとまた明日も同じだわ」</p>
+
+        <p>カオルの指先には体温計がある。それ以外何も残らない白い部屋の中で、彼女自身との距離感を再確認した。</p>
+
+        <p>窓ガラスに映る自分の姿が遠く感じた。「でもあたしはここから離れないよ」</p>
+        <p>風雪の中、「生き抜こう」とカオルは自問する。</p>
+        <p>「これが現実だわ」</p>
+
+        <p>朝の寒さの中で、彼女は冬の静けさと併せ持つ厳しさを吸収しながら身体を包み込むように部屋に戻った。そこにはただ光が消えかけていくだけだった。「でもあたし、ここにいる」</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-2">
+      <div class="chapter-header">
+        <span class="chapter-number">第2章</span>
+        <h2 class="chapter-title">暗闇の街</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第2章　暗闇の街</p>
+
+        <p>月明かりが薄れていく。窓ガラスに映るカオルの影、細長いそれが揺れている。外から聞こえるのは遠い路上での足音と、風に乗って届く猫の鳴き声だけだ。</p>
+        <p>消毒液のにおいはまだ鼻をつくが、手袋越しにも冷たさを感じる指先はもう慣れていた。</p>
+
+        <p>「これではいつまで経っても外に出られないな」</p>
+        <p>カオルは窓から離れた。壁にかけられたマントを取り、裏返して光を通す透明素材の部分を探した。</p>
+        <p>街灯が消えても歩けるようになる道具を作るためだ。</p>
+
+        <p>夜の深まりとともに温度が下りてくる。空気は冷たく湿っていて、冬枯れした木々もそれに似ていた。カオルの息が白く立ち昇る中、手袋に包まれた指で透明素材を見つけ出し、それをマント全体に入れ替える作業が始まった。</p>
+
+        <p>「これが完成品」</p>
+        <p>灯りを全く放たないしかし明かりを通す服ができあがった。</p>
+        <p>その影は遠近法を使って薄暗い道の先へと伸びていく。カオルにとってこの道具は、夜を生きるための命綱となることだろう。</p>
+        <p>手元に光がないことを補う代わりの道具を作る。</p>
+
+        <p>「これで大丈夫だ」</p>
+
+        <p>街灯が消えた後の影が長い道路を見つめながらそう呟いた。</p>
+        <p>歩き出すと足音だけが響く。自分の呼吸とともに夜を進むカオルは、その静けさに身を委ねるようにして前に向かう。</p>
+
+        <p>「どうせならもう少し調べてみよう」</p>
+        <p>先週、通りの真ん中で倒れていた迷い猫のような男のことを思い出す。</p>
+        <p>彼が道端に置き去りになった道具箱から見つけた透明素材と特殊な接着剤は、カオルにとって新たな世界を切り開く鍵だった。</p>
+
+        <p>「これさえあれば夜でも見える」</p>
+        <p>新しい服を纏ったカオルは街灯のない路地裏へ足を運んだ。</p>
+        <p>月明かりが薄れていく中でその存在感が際立つ。周りの闇に溶け込みつつも、わずかな光を取り入れる仕組みは機能していた。</p>
+
+        <p>「今夜ばかりは風邪引かないよう気をつけないと」</p>
+        <p>カオルは自宅から持参した消毒液を手袋と口元につける。</p>
+        <p>この街では風邪以上の病気が蔓延することもある。防護用品の重要性が日々痛感されるのだ。</p>
+
+        <p>その日から、彼女は夜間活動に適応し始める。</p>
+        <p>新たな道具を使いこなすことで、カオルは以前よりも広範囲での移動や探索を可能にすることができるようになるのであった。</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-3">
+      <div class="chapter-header">
+        <span class="chapter-number">第3章</span>
+        <h2 class="chapter-title">新しい発明</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第3章　新しい発明</p>
+
+        <p>昼下がりの空、雲が薄紫に染まり始めている。街路樹からの葉音と遠いところから聞こえる子供たちの歓声が絡み合っている。工房には静寂が支配し、カオルは細かな作業を進めつつも時折外を見上げる。</p>
+
+        <p>窓ガラスに映るのは彼女の友人タケシ。彼は長身で髭を生やしており、その背中からは電磁石の試作品が見えた。「これさえ完成すれば」と呟く声が静けさの中で響き渡り、視線も自然と集中していった。</p>
+
+        <p>工房内の床には工具類が並べられ、それらは全て無垢材で覆われていて遮熱性に優れている。部屋の空気は酸素豊かだが微細な塵粒が浮遊しており、それが陽光を散乱させ独特の靄を作る。</p>
+
+        <p>カオルは眼鏡を押し上げた。「できた？」と尋ねる声には適度な距離感があり、彼女の表情からは興奮よりも落ち着きが感じられた。タケシは微かに笑って頷いた、「もう少し」と答える一方で、手元ではひたすら作業を続けている。</p>
+
+        <p>カオルの視線はそのまま電磁石へと向かった。「これが完成すれば」という彼女の言葉も同様だ。試作品にはまだ不備があり、それを直すために細かな調整が必要なのは明らかだったが、「これで新しい道具ができる」その一文だけを聞くだけでカオルの心にも希望が広がっていく。</p>
+
+        <p>窓ガラスに浮かぶ光は次第と夕方へと移り変わる。青と橙色のグラデーションの中、街路樹から落ちる葉音と共に微かな金属製品の研磨音が聞こえてくる。「これだけ揃えば」とタケシが言う通り、電磁石を発展させて様々な新しい道具ができる予定だった。</p>
+
+        <p>工房内で二人は互いを見つめ合う。視線の中には言葉にならない感情があるように感じられた。それはただの興奮や期待ではなく、「火を使えない世界で新たな道を開く」という覚悟と希望が交差しているようだ。「大丈夫か？」とカオルに聞かれると、タケシは素直な笑顔を浮かべて「大丈夫さ」と答えた。</p>
+
+        <p>光の粒が微動する中、「これさえ完成すれば」と語られた言葉が頭の中に残る。彼女たちにとってそれはただの道具ではなく、「新しい世界」への鍵となる可能性があるのだ。「風邪引かないよう気をつけないとね」とカオルは笑って言った。その声にはいつもの冷静さと、しかし新たな力強さがあった。</p>
+
+        <p>陽光の中、微細な塵が揺れ動きながらも工房内では無言の合意を交わす二人だけ。「これが完成すれば」という彼女たちの決断とともに未来は始まろうとしていた。</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-4">
+      <div class="chapter-header">
+        <span class="chapter-number">第4章</span>
+        <h2 class="chapter-title">自然と共存</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第4章　自然と共存</p>
+
+        <p>雨粒が地面に落ちる音。湿った土の香り。カオルは木々の間から少し離れた場所で、足元を見つめている。草ぼこりと泥染みになった靴下。背後には薄暗い森が広がっていた。</p>
+
+        <p>「寒くないか？」</p>
+
+        <p>振り返るとタケシが立っている。「大丈夫だよ」とカオルは答えた。</p>
+
+        <p>朝露に濡れた葉の色合いは、陽光を受けて柔らかな輝きを放つ。しかし風は冷たかった。手のひらで息を見せる度に、自分の存在を確認するかのように。</p>
+
+        <p>「動物たちも寒がっているだろうな」とカオル。「人間だけじゃないからね」</p>
+
+        <p>森の中で生活する野生生物たち。彼らにも、火を使えないという現実があった。ただ自然の中に身を置くことで、冬の厳しい季節を通じる術を見出したのだ。</p>
+
+        <p>突然、かすかな音が聞こえた。</p>
+
+        <p>「あれは何？」</p>
+
+        <p>カオルとタケシは耳を澄ませた。「それは鳥だ」とタケシが言った。「だが今のは人間の声のようにも思えるな」。</p>
+
+        <p>二人は静かに立ち上がり、森林の中へ入っていった。足音を殺すようにゆっくりとした歩みで進む。</p>
+
+        <p>「ここよ」</p>
+
+        <p>カオルが指さした場所には小さな穴があった。地面から数センチ浮いた巣のようなものだ。「野鳥のようだが」とタケシは言った。</p>
+
+        <p>その瞬間、何かしらの動揺を感じたかのように巣の中にいる生物が一瞬身体を震わせ、しかしすぐに静寂に戻った。</p>
+
+        <p>「近づかないで」</p>
+
+        <p>カオルは耳を澄ませながら進み出さなかった。「私たちの声に反応したんだ」と呟いた。「彼らも我々と同様、寒い夜をどのように過ごしているか考えているんだろう」。</p>
+
+        <p>タケシが立ち尽くし、「君たちは？」と言葉を返す。カオルは笑った。</p>
+
+        <p>「人間と同じだよ」</p>
+
+        <p>二人の視線が絡み合う。その先には森全体が広がっていた。緑豊かな草木と、動物たち。冬枯れした枝々もまた寒さに耐えているように見えた。</p>
+
+        <p>「それでも、互いを理解しようと努力しているんだ」とカオルは言った。「火を使えない代わりに、他者との共生を探っている」。</p>
+
+        <p>その時、不意に音が聞こえてきた。「あれは何？」とタケシが尋ねる。静かになった森の中で、二人の視線が先へ向けられた。</p>
+
+        <p>光景を捉えた瞬間、「あいつだ」とカオルは言った。「我々と同じようにここを探しているんだよ」。</p>
+
+        <p>小さな動物たちが見せた行動にカオルとタケシの表情が揺れた。彼らには言葉など必要なかった。</p>
+
+        <p>その後、二人は森から離れていく。「また明日来るね？」タケシが話しかけ、「もちろんだ」とカオルも答えた。</p>
+
+        <p>薄暗い空を背景に、ふたりの歩みが始まった。彼らを見送るような風音と共に。</p>
+
+        <p>光と影の中で、物語は続きつつあった。</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-5">
+      <div class="chapter-header">
+        <span class="chapter-number">第5章</span>
+        <h2 class="chapter-title">恐怖の影</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第5章　恐怖の影</p>
+
+        <p>月光が冷たく、乾いた地面に長い影を作り出す夜。街灯もなければ火もなく、星々だけが暗闇の中で微かな輝きを持っていた。カオルは自宅前の古い木立を横目に見ながら歩く。風は静かで肌寒い。彼女の鼻先には秋の終わりと冬のはじまりを感じさせる独特な匂いがある。</p>
+
+        <p>「聞こえる？」</p>
+
+        <p>背後から低くしたタケシの声が、カオルに耳打ちするように届いた。息を吐きながら振り返る。その顔は月光で白く浮かび上がり、目の奥には驚愕の色があった。「なんだ？」と答えた時、彼女もそれを聞いた。</p>
+
+        <p>「何か物音だ。」</p>
+
+        <p>風が通り抜ける隙間から聞こえる低く唸るような声、それが次第に大きくなり、カオルは体を強張らせた。街灯がないため周囲の様子を見ることは難しい。しかし耳だけででもわかる違和感があった。</p>
+
+        <p>「待って」</p>
+
+        <p>タケシが突然止まった。「なに？」「聞こえるだろ」と彼女も立ち止まる。二人とも息を殺すように静まり返る中、それははっきりと音として認識されるようになった。ゴソリという小さな音から始まって、それが次第に大きく複雑なものへと変化する。</p>
+
+        <p>「何か動いている」</p>
+
+        <p>その瞬間カオルの頭上を覆っていた黒い空が一瞬光ったように感じられた。「何か」は明らかに彼らの方に向かっている。胸の中では恐怖が広がり、鼓膜を震わせる音と共に脈拍も加速する。</p>
+
+        <p>「近づいてる」</p>
+
+        <p>今度はタケシの口から出た言葉だが、カオルにとってその声もまた異質な存在感を持っていた。「避難しよう」彼女自身が自分の足元を見下ろす。しかし夜光で地面を照らしてみると特に何も見えない。</p>
+
+        <p>「待って」</p>
+
+        <p>今度はタケシの方から制止された。「まだ何かがある」「確認しないとダメだ」とカオルも同意する。二人ともその音の方向に耳を傾ける。それはまるで無数の小さな脚が這い回っているかのように聞こえた。</p>
+
+        <p>風が一瞬だけ強くなり、それとともに微かな匂いが漂ってきた。「金属」「腐った魚？」</p>
+
+        <p>「近づいた」</p>
+
+        <p>再びタケシの一言だった。「見つけた」彼はカオルに少し歩み寄り、「ここだ」と指差す。その先には草の茂る地面があり、そこから僅かに覗く白い線がある。</p>
+
+        <p>月光が揺らめき、一瞬だけ暗闇を明かるくした。「何か動いた」カオルは思わず口に出して呟いてしまった。彼女の手元には小さな穴ができていた。「ここだ」と再びタケシが告げる。</p>
+
+        <p>「これは」</p>
+
+        <p>二人ともその先に視線を向け、静寂の中で息を詰まらせた。</p>
+
+        <p>地面から覗く白い軽やかな光は、まるで何か生命の微細な動きのように見え、それは見る者全てに対して未知なる恐怖と興奮を与えている。カオルもまたそれを確認した瞬間、背筋が凍るほどの寒気を感じ、身を硬直させた。</p>
+
+        <p>「何だ？」</p>
+
+        <p>彼女の問いかけは静寂の中だけに聞こえた。「わからない」とタケシの答えが返ってきた。「ただこの音と光、何か変化がある。それが現実に触れることへの恐るべき証拠になっているんだ」「怖いね」</p>
+
+        <p>カオルもその言葉を口に出しながら、彼女自身で確認した事実は確固たるものとなった。</p>
+
+        <p>月の下での静寂は重く、風が吹き抜ける音だけが聞こえる。それが遠ざかるにつれて二人とも身体から力が抜けていくのが感じられた。「明日」とカオルは何度目かの息を吐いた後に、そう告げた。それは決して簡単な一言ではない。</p>
+
+        <p>月光はまたしても夜に溶け込んでいったように見え、「恐怖」もまたその中へと消えて行った。</p>
+        <p>冷たい風が吹き抜けていく。</p>
+      </div>
+    </section>
+    <section class="chapter" id="chapter-6">
+      <div class="chapter-header">
+        <span class="chapter-number">第6章</span>
+        <h2 class="chapter-title">新たな始まり</h2>
+      </div>
+      
+      <div class="chapter-body">
+        <p>第6章　新たな始まり</p>
+
+        <p>雨が止んだ夜、空から月の光が降り注いでいた。湿ったアスファルトに反射する銀色の輝き。カオルは身じろぎもせずに立ち尽くしていた。タカシは彼女の肩を軽く叩いて、「大丈夫か？」と静かな声で問う。</p>
+
+        <p>微弱な光が彼らを見つめ、それから遠ざかる音。風切り音の後に一瞬の沈黙。「明日」という言葉だけが空気中に浮遊する。</p>
+        <p>カオルは深呼吸を繰り返し、緊張した胸の中にある何かを感じ取る。その感覚は冷たく、静かで、しかし確実に心の中に脈打っていた。</p>
+
+        <p>タカシの顔色を見る。「寒いね」と彼女が呟くと、「そうだな」とだけ答える。</p>
+        <p>二人は街を離れた川沿いへ向かい始めた。光る水面が微細な波紋を作り出している。草むらから漂う湿った土の香り。</p>
+
+        <p>「ここに来るのは初めてだね」カオルが言った。「いつもは都会の方で働いているので」</p>
+
+        <p>タカシは彼女の言葉を静かに聞いていた。「なるほど」とだけ答える。</p>
+        <p>月明かりの中で、二人の影が伸び縮みする。その様子からも風向きや微かな気温変化を感じる。</p>
+
+        <p>「あなたは何をしているんですか？」とカオルが尋ねたとき、「調査だ」タカシは短く返した。「情報収集」と付け加える。</p>
+        <p>二人の間には、言葉を交わす前から存在していた緊張感がある。しかし同時に、無意識に繰り広げられている互いへの信頼も。</p>
+
+        <p>「何か見つけた？」とカオルが聞いてくる。タカシは彼女の視線を感じる。「いや」と答えた。</p>
+        <p>その返事と共に、二人の間に微妙な距離感が生まれていた。しかし同時にそれは、これから一緒に行動する者同士として理解しあう最初の一歩でもあった。</p>
+
+        <p>「ここから見える景色はいいですね」カオルは静かな川を眺めながら言った。「都会とはまた違った美しさがありますね」</p>
+
+        <p>タカシの表情に僅かに緩みが見えた。彼女の言葉に対して、彼女からの信頼を感じたようだった。</p>
+        <p>二人は無言でその景色を楽しむ。月光下での水辺の静寂。遠くから聞こえる川面に浮かぶ木々の音。</p>
+
+        <p>「明日は何するんですか？」カオルが再び尋ねる。「調査」とタカシは答えた。</p>
+        <p>そして二人とも、それが互いに対する理解を深める一歩であることを感じ取っていた。それぞれ別の道を通ってきた二人だが、今ここに立つことで初めて共通の目的を持ち始めた。</p>
+
+        <p>「また会おう」彼女が言った。「明日も一緒に行きましょう」</p>
+
+        <p>タカシは僅かに微笑んだ。「そうだな」とだけ答えた。</p>
+        <p>その言葉と共に、二人は互いへの信頼を新たに結びつけた。それは静けさの中で響く音のようだった。</p>
+
+        <p>川面から吹いてくる微風が彼らの髪を揺らす。月明かりの中に浮かぶ水滴の光り。</p>
+        <p>その場所で、二人は新たな一歩が始まる夜を選んだのであった。</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>炎のない世界</p>
+    <p>Generated locally with Ollama + Stable Diffusion</p>
+  </footer>
+
+
+  <button class="tts-fab" id="ttsFab" onclick="ttsToggle()" title="Read aloud">
+    <span id="ttsFabIcon">&#x1f50a;</span>
+  </button>
+  <div class="tts-bar" id="ttsBar">
+    <button onclick="ttsPause()" id="ttsPauseBtn">&#x23f8;</button>
+    <button onclick="ttsStop()">&#x23f9;</button>
+    <button onclick="ttsPrev()">&#x23ee;</button>
+    <button onclick="ttsNext()">&#x23ed;</button>
+    <span class="tts-info" id="ttsInfo">Ready</span>
+    <span class="tts-speed">
+      <input type="range" id="ttsSpeed" min="0.5" max="2.0" step="0.1"
+             value="1.0" onchange="ttsSetSpeed(this.value)" />
+      <span id="ttsSpeedVal">1.0x</span>
+    </span>
+  </div>
+
+  <button class="mode-toggle" onclick="toggleMode()">🌗 表示切替</button>
+
+  <script>
+    // Reading mode
+    function toggleMode() {
+      document.body.classList.toggle('light');
+      localStorage.setItem('mode', document.body.classList.contains('light') ? 'light' : 'dark');
+    }
+    if (localStorage.getItem('mode') === 'light') document.body.classList.add('light');
+
+    // Scroll progress
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progress').style.width = pct + '%';
+    });
+
+    // === TTS (Web Speech API) ===
+    const synth = window.speechSynthesis;
+    let ttsChs = [], ttsI = 0, ttsRate = 1.0, ttsOn = false, ttsPd = false;
+
+    document.querySelectorAll('.chapter').forEach((sec, i) => {
+      const b = sec.querySelector('.chapter-body');
+      const t = sec.querySelector('.chapter-title');
+      if (b) ttsChs.push({
+        title: t ? t.textContent : ('Ch.' + (i+1)),
+        text: b.textContent.trim(), el: sec
+      });
+    });
+
+    function ttsToggle() {
+      if (!synth) { alert('Speech not supported'); return; }
+      if (ttsOn) { ttsStop(); return; }
+      const sy = window.scrollY + window.innerHeight / 3;
+      let cl = 0;
+      ttsChs.forEach((c, i) => { if (c.el.offsetTop <= sy) cl = i; });
+      ttsI = cl; ttsOn = true; ttsPd = false;
+      document.getElementById('ttsFab').classList.add('speaking');
+      document.getElementById('ttsFabIcon').innerHTML = '&#x23f9;';
+      document.getElementById('ttsBar').classList.add('active');
+      _ttsRead();
+    }
+
+    function _ttsRead() {
+      if (ttsI >= ttsChs.length) { ttsStop(); return; }
+      synth.cancel();
+      const ch = ttsChs[ttsI];
+      document.getElementById('ttsInfo').textContent = ch.title;
+      ch.el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      // Split by Japanese sentence endings for reliable playback
+      const sents = ch.text.match(/[^。！？
+]+[。！？]?/g) || [ch.text];
+      let si = 0;
+
+      function next() {
+        if (!ttsOn) return;
+        if (si >= sents.length) {
+          ttsI++;
+          if (ttsI < ttsChs.length) setTimeout(_ttsRead, 800);
+          else ttsStop();
+          return;
+        }
+        const u = new SpeechSynthesisUtterance(sents[si].trim());
+        u.lang = 'ja-JP'; u.rate = ttsRate;
+        const vs = synth.getVoices();
+        const jv = vs.find(v => v.lang && v.lang.startsWith('ja'));
+        if (jv) u.voice = jv;
+        u.onend = () => { si++; next(); };
+        u.onerror = () => { si++; next(); };
+        synth.speak(u);
+      }
+      next();
+    }
+
+    function ttsPause() {
+      if (!ttsOn) return;
+      if (ttsPd) {
+        synth.resume(); ttsPd = false;
+        document.getElementById('ttsPauseBtn').innerHTML = '&#x23f8;';
+      } else {
+        synth.pause(); ttsPd = true;
+        document.getElementById('ttsPauseBtn').innerHTML = '&#x25b6;';
+      }
+    }
+
+    function ttsStop() {
+      synth.cancel(); ttsOn = false; ttsPd = false;
+      document.getElementById('ttsFab').classList.remove('speaking');
+      document.getElementById('ttsFabIcon').innerHTML = '&#x1f50a;';
+      document.getElementById('ttsBar').classList.remove('active');
+      document.getElementById('ttsInfo').textContent = 'Ready';
+      document.getElementById('ttsPauseBtn').innerHTML = '&#x23f8;';
+    }
+
+    function ttsNext() { if (ttsOn && ttsI < ttsChs.length - 1) { ttsI++; _ttsRead(); } }
+    function ttsPrev() { if (ttsOn && ttsI > 0) { ttsI--; _ttsRead(); } }
+    function ttsSetSpeed(v) {
+      ttsRate = parseFloat(v);
+      document.getElementById('ttsSpeedVal').textContent = v + 'x';
+    }
+    if (synth) synth.onvoiceschanged = () => synth.getVoices();
+
+    /* ─── Carousel ─── */
+    (function() {
+      const track = document.getElementById('carouselTrack');
+      if (!track) return;
+      const dots = track.parentElement.querySelectorAll('.carousel-dot');
+      const slides = track.querySelectorAll('.carousel-slide');
+      if (slides.length < 1) return;
+      function updateDots() {
+        const sw = slides[0].offsetWidth + 14;
+        const idx = Math.round(track.scrollLeft / sw);
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+      track.addEventListener('scroll', updateDots, { passive: true });
+      dots.forEach(d => d.addEventListener('click', () => {
+        const sw = slides[0].offsetWidth + 14;
+        track.scrollTo({ left: parseInt(d.dataset.idx) * sw, behavior: 'smooth' });
+      }));
+      let paused = false, timer = setInterval(() => {
+        if (paused) return;
+        const sw = slides[0].offsetWidth + 14;
+        const mx = track.scrollWidth - track.clientWidth;
+        const nx = track.scrollLeft + sw;
+        track.scrollTo({ left: nx > mx ? 0 : nx, behavior: 'smooth' });
+      }, 4000);
+      track.addEventListener('touchstart', () => { paused = true; clearInterval(timer); }, { passive: true });
+      track.addEventListener('touchend', () => {
+        paused = false;
+        timer = setInterval(() => {
+          if (paused) return;
+          const sw = slides[0].offsetWidth + 14;
+          const mx = track.scrollWidth - track.clientWidth;
+          const nx = track.scrollLeft + sw;
+          track.scrollTo({ left: nx > mx ? 0 : nx, behavior: 'smooth' });
+        }, 4000);
+      }, { passive: true });
+    })();
+
+  </script>
+</body>
+</html>
